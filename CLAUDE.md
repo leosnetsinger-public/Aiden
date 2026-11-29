@@ -1,9 +1,9 @@
 # Project notes for Claude
 
 ## What this repo is
-AIDEN: a local-first, privacy-first home AI voice assistant. It is also Leo's main hands-on Python learning project, so explain the why behind changes and prefer plan-first over large unexplained edits.
+AIDEN: a local-first, privacy-first home AI voice assistant. Everything runs on home hardware; no cloud speech or LLM services are required.
 
-This is a **public** repo under `leosnetsinger-public`.
+This is a **public portfolio repo** under `leosnetsinger-public`. Anyone (including hiring managers) may read the code, commits and docs, so everything here should look like production work.
 
 ## Stack
 - LLM: Gemma via Ollama (custom Modelfile, model name `aiden`)
@@ -15,10 +15,18 @@ This is a **public** repo under `leosnetsinger-public`.
 ## How to run
 <not set up yet: add install, test and run commands as the code lands>
 
+## Quality bar
+- Clean, typed Python with docstrings where they help; small focused modules.
+- Tests for new behaviour; CI must stay green.
+- Clear commit messages and pull request descriptions; no "wip" or throwaway commits on `main`.
+- Keep the README current: what it does, architecture, how to run it. Add a diagram when the architecture changes.
+- Only document features that exist. Mark planned work as planned.
+
 ## Guardrails
 - Pre-commit hooks guard every commit (`.pre-commit-config.yaml`); CI runs the same checks (`.github/workflows/guard.yml`). Never bypass them with `--no-verify`.
 - Hostnames, home IP addresses, API keys and tokens go in `.env` (gitignored). Add placeholders to `.env.example`.
 - Never commit data, databases, ChromaDB folders, audio recordings, wake-word training data or model files.
+- No personal notes, study material or employer details in this repo.
 - The LinkedIn web-capture code stays out of this repo.
 - Work on branches and open pull requests into `main`.
 - Personal notes for this repo go in `CLAUDE.local.md` (gitignored).
