@@ -1,0 +1,74 @@
+# Secrets: real values live in .env, placeholders in .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and databases
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.parquet
+
+# Vector stores
+chroma*/
+.chroma/
+chroma_db/
+vectorstore/
+
+# Audio
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.aac
+
+# Models
+models/
+*.gguf
+*.ggml
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.h5
+*.tflite
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Personal AI settings (never committed)
+.claude/settings.local.json
+CLAUDE.local.md

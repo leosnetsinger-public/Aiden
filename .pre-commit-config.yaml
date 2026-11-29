@@ -1,0 +1,59 @@
+# Blocks a bad commit before it is created.
+# One-time setup per clone:  pip install pre-commit && pre-commit install
+# Update hook versions:      pre-commit autoupdate
+# Run against everything:    pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: Block .env files (commit .env.example instead)
+        language: fail
+        entry: "Real .env files must not be committed. Put placeholders in .env.example."
+        files: '(^|/)\.env(\.(?!example$)[^/]+)?$'
+
+      - id: no-database-files
+        name: Block database files
+        language: fail
+        entry: "Database files must not be committed."
+        files: '\.(db|sqlite|sqlite3|duckdb|parquet)$'
+
+      - id: no-vector-stores
+        name: Block ChromaDB / vector store folders
+        language: fail
+        entry: "Vector store data must not be committed."
+        files: '(^|/)(chroma[^/]*|\.chroma|chroma_db|vectorstore)/'
+
+      - id: no-audio-files
+        name: Block audio files
+        language: fail
+        entry: "Audio files must not be committed."
+        files: '\.(wav|mp3|m4a|flac|ogg|opus|aac)$'
+
+      - id: no-model-files
+        name: Block model files
+        language: fail
+        entry: "Model weights must not be committed."
+        files: '\.(gguf|ggml|safetensors|pt|pth|onnx|ckpt|bin|h5|tflite)$'
+
+      - id: no-private-ips
+        name: Block hard-coded private IPs (put them in .env)
+        language: pygrep
+        entry: '\b(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b'
+        # To allow an IP in a docs file, add it here, e.g. '^(docs/network\.md)$'
+        exclude: '^$'

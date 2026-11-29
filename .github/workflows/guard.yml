@@ -1,0 +1,35 @@
+# Backstop for the local pre-commit hook: runs the same checks on GitHub
+# on every push and pull request, plus gitleaks over the full history.
+# To block merges into main, make the "guard" check required in branch protection.
+
+name: guard
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so gitleaks scans every commit
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pre-commit checks (all files)
+        uses: pre-commit/action@v3.0.1
+        env:
+          SKIP: gitleaks   # gitleaks runs over full history below
+
+      - name: Gitleaks (full history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Free on personal accounts; repos under an organization need GITLEAKS_LICENSE.
