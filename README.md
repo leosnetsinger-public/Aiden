@@ -25,6 +25,18 @@ In active development. Components are being added to this repository incremental
 ## Setup
 Copy `.env.example` to `.env` and fill in your own values. `.env` is never committed.
 
+## Deploying
+Changes reach the AIDEN server through GitHub: merge a pull request into `main`, then on the server run:
+
+```bash
+~/aiden/deploy.sh
+```
+
+The script pulls `main`, installs any new dependencies and restarts the `aiden` systemd service. If the service does not come back up, it rolls back to the previous version automatically. It refuses to run if the server has uncommitted changes or is not on `main`, so nothing on the server is ever overwritten.
+
+Settings (`AIDEN_SERVICE`, `AIDEN_BRANCH`, `AIDEN_VENV`, `AIDEN_WAIT`) can be set in `.env`.
+
+## Development
 This repo uses pre-commit hooks and a CI workflow to keep secrets, data, audio and model files out of git:
 
 ```bash

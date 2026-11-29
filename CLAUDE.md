@@ -13,7 +13,10 @@ This is a **public portfolio repo** under `leosnetsinger-public`. Anyone (includ
 - Planned: Google ADK agents, FastAPI
 
 ## How to run
-<not set up yet: add install, test and run commands as the code lands>
+<install, test and run commands: add as the code lands>
+
+## How changes reach the server
+GitHub `main` is the source of truth. Change code on a branch, open a PR, merge when CI is green, then run `~/aiden/deploy.sh` on the AIDEN server. It pulls `main`, restarts the `aiden` service and rolls back if the service fails to start. Never edit code directly on the server; if a hotfix happens there, commit and push it straight away.
 
 ## Quality bar
 - Clean, typed Python with docstrings where they help; small focused modules.
