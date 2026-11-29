@@ -72,3 +72,10 @@ Thumbs.db
 # Personal AI settings (never committed)
 .claude/settings.local.json
 CLAUDE.local.md
+
+# AIDEN runtime files (live in AIDEN_DATA_DIR on the server)
+config/*.local.yaml
+logs/
+*.log
+piper-voices/
+audio_cache/

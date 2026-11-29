@@ -1,0 +1,25 @@
+# systemd unit for the AIDEN core.
+# Install: sudo cp deploy/aiden.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Logs:    journalctl -u aiden -f
+
+[Unit]
+Description=AIDEN voice assistant core
+After=network-online.target ollama.service mosquitto.service redis-server.service
+Wants=network-online.target
+# Stop retrying after 5 failed starts in 5 minutes instead of looping forever.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=leo
+WorkingDirectory=/home/leo/aiden
+Environment=AIDEN_DATA_DIR=/home/leo/aiden-data
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/leo/aiden/.venv/bin/python /home/leo/aiden/aiden_core_memory.py
+Restart=on-failure
+RestartSec=10
+# Output goes to the journal, which rotates itself.
+
+[Install]
+WantedBy=multi-user.target

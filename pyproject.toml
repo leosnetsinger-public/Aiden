@@ -1,0 +1,9 @@
+[project]
+name = "aiden"
+version = "1.0.0"
+description = "A local-first, privacy-first home AI voice assistant"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
