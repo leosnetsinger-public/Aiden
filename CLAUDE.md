@@ -13,7 +13,10 @@ This is a **public portfolio repo** under `leosnetsinger-public`. Anyone (includ
 - Planned: Google ADK agents, FastAPI
 
 ## How to run
-<install, test and run commands: add as the code lands>
+- Tests (no GPU needed): `pip install -r requirements-dev.txt && python -m pytest`
+- The core runs only on the server (GPU, Ollama, Mosquitto, Redis): `systemctl status aiden`, logs with `journalctl -u aiden -f`. Server setup: `docs/server-setup.md`.
+- Config: shared defaults in `config/aiden_config.yaml`; household details (names, rooms) only in the gitignored `config/aiden_config.local.yaml`. Data lives in `AIDEN_DATA_DIR`, never in the repo.
+- Keep GPU-free logic (config, memory DB) importable without the heavy dependencies so it stays testable in CI.
 
 ## How changes reach the server
 GitHub `main` is the source of truth. Change code on a branch, open a PR, merge when CI is green, then run `~/aiden/deploy.sh` on the AIDEN server. It pulls `main`, restarts the `aiden` service and rolls back if the service fails to start. Never edit code directly on the server; if a hotfix happens there, commit and push it straight away.

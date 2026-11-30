@@ -1,0 +1,13 @@
+# Copy to config/aiden_config.local.yaml on the server and edit.
+# That file is gitignored: household details never go into git.
+# Any key here overrides the same key in config/aiden_config.yaml.
+
+household:
+  default_user: "<NAME>"
+  users: ["<NAME>", "<OTHER_NAME>"]
+  rooms:
+    office: "<NAME>"
+    bedroom: "<OTHER_NAME>"
+
+# paths:
+#   data_dir: "/home/<user>/aiden-data"
