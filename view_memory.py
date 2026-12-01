@@ -1,141 +1,97 @@
 #!/usr/bin/env python3
+"""Inspect what AIDEN has stored.
+
+Usage:
+    python view_memory.py                     summary: users, recent conversations, facts
+    python view_memory.py conversations [NAME]
+    python view_memory.py facts [NAME]
+    python view_memory.py users
+    python view_memory.py search QUERY
 """
-View Aiden's Memory
-See what Aiden remembers about you
-"""
+
+import sys
+from collections import defaultdict
+from collections.abc import Iterable
+from datetime import datetime
+from sqlite3 import Row
 
 from memory_db import MemoryDB
-from datetime import datetime
-import sys
 
-def view_conversations(db, user_name=None, limit=10):
-    """View conversation history"""
-    convos = db.get_recent_conversations(user_name, limit)
-    
-    if not convos:
-        print("📭 No conversations found")
+RULE = "-" * 60
+
+
+def _fmt(timestamp: str, pattern: str = "%Y-%m-%d %H:%M") -> str:
+    return datetime.fromisoformat(timestamp).strftime(pattern)
+
+
+def print_conversations(title: str, rows: Iterable[Row]) -> None:
+    rows = list(rows)
+    if not rows:
+        print(f"\n{title}: none")
         return
-    
-    print(f"\n📜 Recent Conversations ({len(convos)}):")
-    print("=" * 60)
-    
-    for convo in convos:
-        timestamp = datetime.fromisoformat(convo['timestamp'])
-        print(f"\n⏰ {timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
-        print(f"👤 {convo['user_name']} (in {convo['room']})")
-        print(f"💬 {convo['user_text']}")
-        print(f"🤖 {convo['aiden_response']}")
-        print("-" * 60)
+    print(f"\n{title} ({len(rows)})\n{RULE}")
+    for row in rows:
+        print(f"{_fmt(row['timestamp'])}  {row['user_name']} in {row['room']}")
+        print(f"  {row['user_name']}: {row['user_text']}")
+        print(f"  aiden: {row['aiden_response']}")
 
-def view_facts(db, user_name=None):
-    """View stored facts"""
+
+def view_conversations(db: MemoryDB, user_name: str | None = None, limit: int = 10) -> None:
+    print_conversations("Recent conversations", db.get_recent_conversations(user_name, limit))
+
+
+def view_facts(db: MemoryDB, user_name: str | None = None) -> None:
     facts = db.get_facts(user_name)
-    
     if not facts:
-        print("📭 No facts stored")
+        print("\nFacts: none")
         return
-    
-    print(f"\n💡 Known Facts ({len(facts)}):")
-    print("=" * 60)
-    
-    by_category = {}
+
+    by_category: dict[str, list[Row]] = defaultdict(list)
     for fact in facts:
-        category = fact['category'] or 'general'
-        if category not in by_category:
-            by_category[category] = []
-        by_category[category].append(fact)
-    
+        by_category[fact["category"] or "general"].append(fact)
+
+    print(f"\nFacts ({len(facts)})\n{RULE}")
     for category, category_facts in by_category.items():
-        print(f"\n📁 {category.upper()}:")
+        print(f"{category}:")
         for fact in category_facts:
-            timestamp = datetime.fromisoformat(fact['timestamp'])
-            print(f"  • {fact['fact_text']}")
-            print(f"    (learned: {timestamp.strftime('%Y-%m-%d')})")
+            print(f"  - {fact['fact_text']}  (learned {_fmt(fact['timestamp'], '%Y-%m-%d')})")
 
-def view_users(db):
-    """View all users"""
-    cursor = db.conn.execute('SELECT * FROM users')
-    users = cursor.fetchall()
-    
+
+def view_users(db: MemoryDB) -> None:
+    users = db.conn.execute("SELECT * FROM users").fetchall()
     if not users:
-        print("📭 No users found")
+        print("\nUsers: none")
         return
-    
-    print(f"\n👥 Users ({len(users)}):")
-    print("=" * 60)
-    
+    print(f"\nUsers ({len(users)})\n{RULE}")
     for user in users:
-        created = datetime.fromisoformat(user['created_at'])
-        last_seen = datetime.fromisoformat(user['last_seen'])
-        print(f"\n👤 {user['name']}")
-        print(f"   Created: {created.strftime('%Y-%m-%d %H:%M')}")
-        print(f"   Last seen: {last_seen.strftime('%Y-%m-%d %H:%M')}")
+        print(f"{user['name']}  created {_fmt(user['created_at'])}, "
+              f"last seen {_fmt(user['last_seen'])}")
 
-def search_conversations(db, query):
-    """Search conversations"""
-    results = db.search_conversations(query=query, limit=10)
-    
-    if not results:
-        print(f"📭 No conversations found matching '{query}'")
-        return
-    
-    print(f"\n🔍 Search Results for '{query}' ({len(results)}):")
-    print("=" * 60)
-    
-    for result in results:
-        timestamp = datetime.fromisoformat(result['timestamp'])
-        print(f"\n⏰ {timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
-        print(f"👤 {result['user_name']}")
-        print(f"💬 {result['user_text']}")
-        print(f"🤖 {result['aiden_response']}")
-        print("-" * 60)
 
-def main():
+def main(argv: list[str]) -> int:
     db = MemoryDB()
-    
-    print("=" * 60)
-    print("🧠 AIDEN'S MEMORY VIEWER")
-    print("=" * 60)
-    
-    if len(sys.argv) > 1:
-        command = sys.argv[1]
-        
-        if command == 'conversations':
-            user = sys.argv[2] if len(sys.argv) > 2 else None
-            view_conversations(db, user)
-        
-        elif command == 'facts':
-            user = sys.argv[2] if len(sys.argv) > 2 else None
-            view_facts(db, user)
-        
-        elif command == 'users':
-            view_users(db)
-        
-        elif command == 'search':
-            if len(sys.argv) < 3:
-                print("Usage: python view_memory.py search <query>")
-                return
-            query = ' '.join(sys.argv[2:])
-            search_conversations(db, query)
-        
-        else:
-            print(f"Unknown command: {command}")
-            print_help()
-    else:
-        # Show everything
+    if not argv:
         view_users(db)
         view_conversations(db, limit=5)
         view_facts(db)
+        return 0
 
-def print_help():
-    print("\nUsage:")
-    print("  python view_memory.py                    - Show summary")
-    print("  python view_memory.py conversations      - View all conversations")
-    print("  python view_memory.py conversations NAME - View one user's conversations")
-    print("  python view_memory.py facts              - View all facts")
-    print("  python view_memory.py facts NAME         - View facts about one user")
-    print("  python view_memory.py users              - View all users")
-    print("  python view_memory.py search <query>     - Search conversations")
+    command, args = argv[0], argv[1:]
+    user = args[0] if args else None
+    if command == "conversations":
+        view_conversations(db, user)
+    elif command == "facts":
+        view_facts(db, user)
+    elif command == "users":
+        view_users(db)
+    elif command == "search" and args:
+        query = " ".join(args)
+        print_conversations(f"Matches for {query!r}", db.search_conversations(query=query))
+    else:
+        print(__doc__)
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))
