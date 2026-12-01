@@ -82,3 +82,16 @@ def test_memory_db_uses_aiden_data_dir(monkeypatch, tmp_path):
     MemoryDB()
 
     assert (tmp_path / "aiden_memory.db").exists()
+
+
+def test_memory_db_search_filters_by_text_and_user(tmp_path):
+    db = MemoryDB(tmp_path / "memory.db")
+    db.log_conversation("office", "alex", "turn on the lights", "Done.")
+    db.log_conversation("kitchen", "sam", "what's for dinner", "Pasta.")
+    db.log_conversation("office", "sam", "lights off please", "Done.")
+
+    assert [c["user_text"] for c in db.search_conversations(query="lights", user_name="sam")] == [
+        "lights off please"
+    ]
+    assert len(db.search_conversations(query="lights")) == 2
+    assert len(db.get_recent_conversations(limit=2)) == 2

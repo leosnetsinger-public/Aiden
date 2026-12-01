@@ -1,108 +1,87 @@
 #!/usr/bin/env python3
-"""
-Aiden Test Simulator
-Simulates a voice node sending audio to Aiden Core
+"""Pretend to be a room node: send a recording through the full voice pipeline.
+
+Publishes a wake event and the audio, then saves AIDEN's spoken reply to
+aiden_response.wav and plays it with aplay.
+
+Usage:
+    python test_simulator.py [path/to/speech.wav]
+
+Recordings are not committed; use any short WAV of someone speaking.
 """
 
-import os
-import sys
-import paho.mqtt.client as mqtt
-import json
 import base64
-import numpy as np
-import soundfile as sf
-from datetime import datetime
+import json
+import os
+import subprocess
+import sys
 import time
+from datetime import datetime
+from typing import Any
+
+import numpy as np
+import paho.mqtt.client as mqtt
+import soundfile as sf
 
 MQTT_BROKER = os.environ.get("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 ROOM_NAME = "test_room"
-# Usage: python test_simulator.py [path/to/speech.wav]
-TEST_AUDIO = sys.argv[1] if len(sys.argv) > 1 else "test_audio.wav"
+RESPONSE_FILE = "aiden_response.wav"
 
-def on_connect(client, userdata, flags, rc):
-    print(f"✅ Connected to MQTT (rc: {rc})")
+
+def on_connect(client: mqtt.Client, userdata: Any, flags: Any, rc: int) -> None:
+    print(f"Connected to MQTT (rc={rc})")
     client.subscribe(f"aiden/{ROOM_NAME}/speak")
-    print(f"✅ Subscribed to aiden/{ROOM_NAME}/speak")
 
-def on_message(client, userdata, msg):
-    print(f"\n📥 Received response from Aiden Core!")
+
+def on_message(client: mqtt.Client, userdata: Any, msg: mqtt.MQTTMessage) -> None:
     payload = json.loads(msg.payload)
-    print(f"📝 Text: {payload['text']}")
-    
-    # Decode and save audio
-    audio_b64 = payload['audio_b64']
-    audio_data = base64.b64decode(audio_b64)
-    
-    with open('aiden_response.wav', 'wb') as f:
-        f.write(audio_data)
-    
-    print(f"🔊 Audio saved to: aiden_response.wav")
-    print(f"▶️  Playing response...")
-    
-    import subprocess
-    subprocess.run(['aplay', 'aiden_response.wav'])
-    
-    print("\n✅ Test complete!")
+    print(f"Reply: {payload['text']}")
+    with open(RESPONSE_FILE, "wb") as f:
+        f.write(base64.b64decode(payload["audio_b64"]))
+    print(f"Saved to {RESPONSE_FILE}, playing")
+    subprocess.run(["aplay", RESPONSE_FILE])
 
-# Create MQTT client
-client = mqtt.Client(client_id="test_simulator")
-client.on_connect = on_connect
-client.on_message = on_message
 
-print("🧪 Aiden Test Simulator")
-print("=" * 50)
+def main(audio_file: str) -> None:
+    client = mqtt.Client(client_id="test_simulator")
+    client.on_connect = on_connect
+    client.on_message = on_message
+    client.connect(MQTT_BROKER, MQTT_PORT, 60)
+    client.loop_start()
+    time.sleep(1)
 
-# Connect to MQTT
-print(f"📡 Connecting to MQTT broker...")
-client.connect(MQTT_BROKER, MQTT_PORT, 60)
-client.loop_start()
+    client.publish(
+        f"aiden/{ROOM_NAME}/wake",
+        json.dumps({"room": ROOM_NAME, "confidence": 0.95, "timestamp": datetime.now().timestamp()}),
+    )
+    time.sleep(0.5)
 
-time.sleep(1)
+    # The core expects 16-bit PCM; soundfile reads floats in [-1, 1].
+    audio_data, sample_rate = sf.read(audio_file)
+    audio_int16 = (audio_data * 32767).astype(np.int16)
+    client.publish(
+        f"aiden/{ROOM_NAME}/audio",
+        json.dumps({
+            "room": ROOM_NAME,
+            "audio": base64.b64encode(audio_int16.tobytes()).decode("utf-8"),
+            "sample_rate": sample_rate,
+            "channels": 1,
+            "format": "int16",
+            "timestamp": datetime.now().timestamp(),
+        }),
+    )
+    print(f"Sent {audio_file}; waiting for a reply (Ctrl+C to stop)")
 
-# Step 1: Send wake word event
-print(f"\n🔔 Sending wake word event...")
-wake_payload = {
-    "room": ROOM_NAME,
-    "confidence": 0.95,
-    "timestamp": datetime.now().timestamp()
-}
-client.publish(f"aiden/{ROOM_NAME}/wake", json.dumps(wake_payload))
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        client.loop_stop()
+        client.disconnect()
 
-time.sleep(0.5)
 
-# Step 2: Generate test audio (simulated speech)
-print(f"🎤 Generating test audio...")
-
-# Load a short recording of someone speaking (not committed: audio stays out of git)
-audio_data, sample_rate = sf.read(TEST_AUDIO)
-
-# Convert to int16
-audio_int16 = (audio_data * 32767).astype(np.int16)
-
-# Encode as base64
-audio_b64 = base64.b64encode(audio_int16.tobytes()).decode('utf-8')
-
-audio_payload = {
-    "room": ROOM_NAME,
-    "audio": audio_b64,
-    "sample_rate": sample_rate,
-    "channels": 1,
-    "format": "int16",
-    "timestamp": datetime.now().timestamp()
-}
-
-print(f"📤 Sending audio to Aiden Core...")
-client.publish(f"aiden/{ROOM_NAME}/audio", json.dumps(audio_payload))
-
-print(f"\n⏳ Waiting for Aiden's response...")
-print(f"   (This should take 2-5 seconds with your GPU)")
-
-# Keep running to receive response
-try:
-    while True:
-        time.sleep(1)
-except KeyboardInterrupt:
-    print("\n👋 Stopping simulator...")
-    client.loop_stop()
-    client.disconnect()
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "test_audio.wav")
