@@ -46,6 +46,13 @@ def test_shared_config_contains_no_household_details():
     assert config["household"] == {"default_user": "user", "users": ["user"], "rooms": {}}
 
 
+def test_shared_config_sets_ollama_timeout_and_keep_alive():
+    config = load_config(REPO / "config" / "aiden_config.yaml", REPO / "config" / "none.yaml")
+
+    assert config["ollama"]["timeout"] == 120
+    assert config["ollama"]["keep_alive"] == "30m"
+
+
 @pytest.mark.parametrize(
     ("env", "config", "expected"),
     [
