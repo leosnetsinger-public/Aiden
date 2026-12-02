@@ -328,12 +328,13 @@ class AidenCoreMemory:
     def _chat_stream(self, message: str) -> Iterator[str]:
         """Yield reply tokens as Ollama produces them, then save the exchange."""
         prompt = self.build_prompt(message, self.build_memory_context_for(self.current_user, message))
+        ollama_cfg = self.config["ollama"]
         try:
             response = requests.post(
                 self._ollama_url(),
                 json=self._ollama_request(prompt, stream=True),
                 stream=True,
-                timeout=30,
+                timeout=ollama_cfg["timeout"],
             )
             full_response = ""
             for line in response.iter_lines():
@@ -430,6 +431,7 @@ class AidenCoreMemory:
             "model": ollama_cfg["model"],
             "prompt": prompt,
             "stream": stream,
+            "keep_alive": ollama_cfg["keep_alive"],
             "think": False,
             "options": options or {
                 "temperature": ollama_cfg["temperature"],
@@ -440,9 +442,10 @@ class AidenCoreMemory:
     def generate_llm_response(self, user_name: str, user_text: str, memory_context: str) -> str:
         """Get a single, complete reply from Ollama."""
         prompt = self.build_prompt(user_text, memory_context)
+        ollama_cfg = self.config["ollama"]
         try:
             response = requests.post(
-                self._ollama_url(), json=self._ollama_request(prompt), timeout=30
+                self._ollama_url(), json=self._ollama_request(prompt), timeout=ollama_cfg["timeout"]
             )
             return strip_think_tags(response.json()["response"])
         except Exception:
