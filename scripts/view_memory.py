@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from sqlite3 import Row
 
-from memory_db import MemoryDB
+from Aiden.memory_db import MemoryDB
 
 RULE = "-" * 60
 
