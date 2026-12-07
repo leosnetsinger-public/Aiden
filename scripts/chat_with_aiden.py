@@ -27,7 +27,7 @@ class AidenChatInterface:
         self.mqtt_client.on_connect = self.on_connect
         self.mqtt_client.on_message = self.on_message
 
-    def on_connect(self, client: mqtt.Client, userdata: Any, flags: Any, rc: int) -> None:
+    def on_connect(self, client: mqtt.Client, userdata: Any, flags: Any, reason_code: Any, properties) -> None:
         client.subscribe(f"aiden/{ROOM}/chat_response")
         self.connected.set()
 
