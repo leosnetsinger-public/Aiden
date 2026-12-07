@@ -29,7 +29,7 @@ ROOM_NAME = "test_room"
 RESPONSE_FILE = "aiden_response.wav"
 
 
-def on_connect(client: mqtt.Client, userdata: Any, flags: Any, reason_code: int) -> None:
+def on_connect(client: mqtt.Client, userdata: Any, flags: Any, reason_code: Any, properties: Any) -> None:
     print(f"Connected to MQTT ({reason_code})")
     client.subscribe(f"aiden/{ROOM_NAME}/speak")
 
@@ -44,7 +44,7 @@ def on_message(client: mqtt.Client, userdata: Any, msg: mqtt.MQTTMessage) -> Non
 
 
 def main(audio_file: str) -> None:
-    client = mqtt.Client(client_id="test_simulator")
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="test_simulator")
     client.on_connect = on_connect
     client.on_message = on_message
     client.connect(MQTT_BROKER, MQTT_PORT, 60)
