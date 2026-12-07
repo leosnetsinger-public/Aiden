@@ -23,11 +23,11 @@ class AidenChatInterface:
         self.current_user = os.environ.get("AIDEN_USER", "user")
         self.connected = threading.Event()
         self.reply_received = threading.Event()
-        self.mqtt_client = mqtt.Client(client_id="chat_interface")
+        self.mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="chat_interface")
         self.mqtt_client.on_connect = self.on_connect
         self.mqtt_client.on_message = self.on_message
 
-    def on_connect(self, client: mqtt.Client, userdata: Any, flags: Any, reason_code: Any, properties) -> None:
+    def on_connect(self, client: mqtt.Client, userdata: Any, flags: Any, reason_code: Any, properties: Any) -> None:
         client.subscribe(f"aiden/{ROOM}/chat_response")
         self.connected.set()
 

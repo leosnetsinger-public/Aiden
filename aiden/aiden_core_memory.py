@@ -117,7 +117,7 @@ class AidenCoreMemory:
                 logger.warning("Embedder stays on CPU, could not use CUDA: %s", e)
 
     def init_mqtt(self) -> None:
-        self.mqtt_client = mqtt.Client(client_id="aiden_core_memory")
+        self.mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="aiden_core_memory")
         self.mqtt_client.on_connect = self.on_mqtt_connect
         self.mqtt_client.on_message = self.on_mqtt_message
         self.mqtt_client.connect(self.config["mqtt"]["broker"], self.config["mqtt"]["port"], 60)
