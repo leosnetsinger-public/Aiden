@@ -1,6 +1,6 @@
 # AIDEN's language model: Gemma 4 12B with AIDEN's personality.
 # Build on the server with:
-#   ollama create aiden-gemma4 -f ollama/Modelfile
+#   ollama create aiden-gemma4 -f infrastructure/ollama/Modelfile
 
 FROM gemma4:12b
 
