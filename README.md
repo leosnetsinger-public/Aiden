@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Room nodes** listen for "hey AIDEN", record the request and send it to the core over MQTT.
-- **The core** (`Aiden/aiden_core_memory.py`) transcribes it, pulls relevant memories, asks the local LLM, speaks the answer with Piper and sends the audio back to the room that asked.
+- **The core** (`aiden/aiden_core_memory.py`) transcribes it, pulls relevant memories, asks the local LLM, speaks the answer with Piper and sends the audio back to the room that asked.
 - **Messaging** is MQTT (Mosquitto), so new rooms are just new subscribers.
 
 ### Memory
@@ -62,9 +62,9 @@ Planned: agent workflows with Google ADK, an HTTP API with FastAPI, speaker iden
 ## Repository layout
 | Path | What it is |
 |---|---|
-| `Aiden/aiden_core_memory.py` | The core service: MQTT, speech to text, memory, LLM, text to speech |
-| `Aiden/memory_db.py` | SQLite layer for users, conversations and facts |
-| `Aiden/config.py` | Loads the shared config and the server's local overrides |
+| `aiden/aiden_core_memory.py` | The core service: MQTT, speech to text, memory, LLM, text to speech |
+| `aiden/memory_db.py` | SQLite layer for users, conversations and facts |
+| `aiden/config.py` | Loads the shared config and the server's local overrides |
 | `config/` | `aiden_config.yaml` (shared) and an example of the local config |
 | `infrastructure/ollama/Modelfile` | AIDEN's model and personality |
 | `scripts/chat_with_aiden.py` | Text chat over MQTT, for testing without a microphone |

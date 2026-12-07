@@ -29,8 +29,8 @@ import soundfile as sf
 from faster_whisper import WhisperModel
 from sentence_transformers import SentenceTransformer
 
-from Aiden.config import CONFIG_PATH, load_config, resolve_data_dir
-from Aiden.memory_db import MemoryDB
+from aiden.config import CONFIG_PATH, load_config, resolve_data_dir
+from aiden.memory_db import MemoryDB
 
 # Log to stdout/stderr only; under systemd this goes to the journal,
 # which rotates itself.
