@@ -1,5 +1,5 @@
 # systemd unit for the AIDEN core.
-# Install: sudo cp deploy/aiden.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Install: sudo cp infrastructure/deploy/aiden.service /etc/systemd/system/ && sudo systemctl daemon-reload
 # Logs:    journalctl -u aiden -f
 
 [Unit]
@@ -16,7 +16,7 @@ User=leo
 WorkingDirectory=/home/leo/aiden
 Environment=AIDEN_DATA_DIR=/home/leo/aiden-data
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/home/leo/aiden/.venv/bin/python /home/leo/aiden/aiden_core_memory.py
+ExecStart=/home/leo/aiden/.venv/bin/python -m aiden.aiden_core_memory
 Restart=on-failure
 RestartSec=10
 # Output goes to the journal, which rotates itself.

@@ -34,7 +34,7 @@ cp config/aiden_config.local.example.yaml config/aiden_config.local.yaml   # the
 ## 3. Model
 ```bash
 ollama pull gemma4:12b
-ollama create aiden-gemma4 -f ollama/Modelfile
+ollama create aiden-gemma4 -f infrastructure/ollama/Modelfile
 ```
 
 ## 4. Data directory
@@ -48,7 +48,7 @@ Download the Piper voice named in `tts.model_path` (default `en_US-ryan-high`, b
 
 ## 5. Service
 ```bash
-sudo cp deploy/aiden.service /etc/systemd/system/
+sudo cp infrastructure/deploy/aiden.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now aiden
 journalctl -u aiden -f

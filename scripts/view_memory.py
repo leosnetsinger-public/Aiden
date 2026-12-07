@@ -2,11 +2,11 @@
 """Inspect what AIDEN has stored.
 
 Usage:
-    python view_memory.py                     summary: users, recent conversations, facts
-    python view_memory.py conversations [NAME]
-    python view_memory.py facts [NAME]
-    python view_memory.py users
-    python view_memory.py search QUERY
+    python -m scripts.view_memory                     summary: users, recent conversations, facts
+    python -m scripts.view_memory conversations [NAME]
+    python -m scripts.view_memory facts [NAME]
+    python -m scripts.view_memory users
+    python -m scripts.view_memory search QUERY
 """
 
 import sys
@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from sqlite3 import Row
 
-from memory_db import MemoryDB
+from aiden.memory_db import MemoryDB
 
 RULE = "-" * 60
 

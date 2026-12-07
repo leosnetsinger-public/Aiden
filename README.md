@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Room nodes** listen for "hey AIDEN", record the request and send it to the core over MQTT.
-- **The core** (`aiden_core_memory.py`) transcribes it, pulls relevant memories, asks the local LLM, speaks the answer with Piper and sends the audio back to the room that asked.
+- **The core** (`aiden/aiden_core_memory.py`) transcribes it, pulls relevant memories, asks the local LLM, speaks the answer with Piper and sends the audio back to the room that asked.
 - **Messaging** is MQTT (Mosquitto), so new rooms are just new subscribers.
 
 ### Memory
@@ -49,7 +49,7 @@ Memory is kept per user; rooms map to users until speaker identification is buil
 ## Stack
 | Area | Technology |
 |---|---|
-| Language model | Gemma 4 12B via [Ollama](https://ollama.com) (`ollama/Modelfile`) |
+| Language model | Gemma 4 12B via [Ollama](https://ollama.com) (`infrastructure/ollama/Modelfile`) |
 | Memory / RAG | ChromaDB, SQLite, sentence-transformers, Redis |
 | Speech to text | faster-whisper (CUDA) |
 | Text to speech | Piper |
@@ -62,16 +62,16 @@ Planned: agent workflows with Google ADK, an HTTP API with FastAPI, speaker iden
 ## Repository layout
 | Path | What it is |
 |---|---|
-| `aiden_core_memory.py` | The core service: MQTT, speech to text, memory, LLM, text to speech |
-| `memory_db.py` | SQLite layer for users, conversations and facts |
-| `config.py` | Loads the shared config and the server's local overrides |
+| `aiden/aiden_core_memory.py` | The core service: MQTT, speech to text, memory, LLM, text to speech |
+| `aiden/memory_db.py` | SQLite layer for users, conversations and facts |
+| `aiden/config.py` | Loads the shared config and the server's local overrides |
 | `config/` | `aiden_config.yaml` (shared) and an example of the local config |
-| `ollama/Modelfile` | AIDEN's model and personality |
-| `chat_with_aiden.py` | Text chat over MQTT, for testing without a microphone |
-| `test_simulator.py` | Plays a recording through the full voice pipeline |
-| `view_memory.py` | Inspect what AIDEN has stored |
+| `infrastructure/ollama/Modelfile` | AIDEN's model and personality |
+| `scripts/chat_with_aiden.py` | Text chat over MQTT, for testing without a microphone |
+| `scripts/test_simulator.py` | Plays a recording through the full voice pipeline |
+| `scripts/view_memory.py` (`python -m scripts.view_memory`) | Inspect what AIDEN has stored |
 | `scripts/status.sh` | Health check for the services AIDEN depends on |
-| `deploy/aiden.service`, `deploy.sh` | systemd unit and the update script |
+| `infrastructure/deploy/aiden.service`, `deploy.sh` | systemd unit and the update script |
 | `docs/server-setup.md` | Setting up a new server |
 
 ## Configuration

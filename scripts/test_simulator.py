@@ -5,7 +5,7 @@ Publishes a wake event and the audio, then saves AIDEN's spoken reply to
 aiden_response.wav and plays it with aplay.
 
 Usage:
-    python test_simulator.py [path/to/speech.wav]
+    python scripts/test_simulator.py [path/to/speech.wav]
 
 Recordings are not committed; use any short WAV of someone speaking.
 """

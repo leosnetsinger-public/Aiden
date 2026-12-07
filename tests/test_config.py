@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from config import deep_merge, load_config, resolve_data_dir
-from memory_db import MemoryDB
+from aiden.config import deep_merge, load_config, resolve_data_dir
+from aiden.memory_db import MemoryDB
 
 REPO = Path(__file__).resolve().parent.parent
 
