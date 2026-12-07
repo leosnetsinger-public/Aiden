@@ -148,8 +148,8 @@ class AidenCoreMemory:
 
     # -- MQTT ----------------------------------------------------------------
 
-    def on_mqtt_connect(self, client: mqtt.Client, userdata: Any, flags: Any, rc: int) -> None:
-        logger.info("MQTT connected (rc=%s)", rc)
+    def on_mqtt_connect(self, client: mqtt.Client, userdata: Any, flags: Any, reason_code: Any, properties: Any) -> None:
+        logger.info("MQTT connected (%s)", reason_code)
         for topic in ("wake", "audio", "status", "chat", "wake/check"):
             client.subscribe(f"aiden/+/{topic}")
 

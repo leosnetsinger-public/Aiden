@@ -29,8 +29,8 @@ ROOM_NAME = "test_room"
 RESPONSE_FILE = "aiden_response.wav"
 
 
-def on_connect(client: mqtt.Client, userdata: Any, flags: Any, rc: int) -> None:
-    print(f"Connected to MQTT (rc={rc})")
+def on_connect(client: mqtt.Client, userdata: Any, flags: Any, reason_code: int) -> None:
+    print(f"Connected to MQTT ({reason_code})")
     client.subscribe(f"aiden/{ROOM_NAME}/speak")
 
 
