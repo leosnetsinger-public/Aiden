@@ -22,6 +22,12 @@
   tools: [search_vault, read_note]
   contains: ["K-40", "drain"]
 
+# Shares no words with the rain barrel note, so key words alone cannot find it.
+- name: finds_by_meaning
+  question: How do I stop my outdoor water tank from freezing?
+  tools: [search_vault]
+  contains: ["Rain Barrel", "drain"]
+
 - name: admits_when_notes_do_not_cover_it
   question: What tire pressure does my truck need?
   tools: [search_vault]

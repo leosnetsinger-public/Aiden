@@ -15,14 +15,14 @@ ROOT = Path(__file__).parent.parent
 SAMPLE_VAULT = ROOT / "agents" / "vault_search" / "evals" / "vault"
 
 
-def talk_to_server(vault_dir, conversation):
+def talk_to_server(vault_dir, conversation, index_dir="/tmp/aiden-test-no-index"):
     """Start the server on vault_dir and run one conversation with it."""
 
     async def run():
         server = StdioServerParameters(
             command=sys.executable,
             args=["-m", "agents.vault_search.mcp_server"],
-            env={"AIDEN_VAULT_DIR": str(vault_dir), "AIDEN_VAULT_SKIP": ""},
+            env={"AIDEN_VAULT_DIR": str(vault_dir), "AIDEN_VAULT_SKIP": "", "AIDEN_INDEX_DIR": index_dir},
             cwd=ROOT,
         )
         async with Client(server) as client:

@@ -4,7 +4,7 @@ This module has no ADK dependency, so it can be tested without a model.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +63,15 @@ class Vault:
             "text": text[start:end],
             "next_start": end if end < len(text) else None,
         }
+
+    def notes(self) -> Iterator[tuple[str, str]]:
+        """Yield the path and text of every readable note."""
+        for path in self._note_paths():
+            yield self._relative(path), path.read_text(encoding="utf-8", errors="replace")
+
+    def has(self, note: str) -> bool:
+        """Say whether a note exists and may be read."""
+        return self._is_readable((self.root / note).resolve())
 
     def _note_paths(self) -> list[Path]:
         paths = sorted(self.root.rglob("*.md"))

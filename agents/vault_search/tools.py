@@ -6,10 +6,13 @@ Their names, type hints and docstrings are what a model sees, so word them with 
 import os
 from typing import Any
 
-from .vault import Vault
+from .hybrid import merge
+from .semantic import SemanticIndex
+from .vault import MAX_RESULTS, Vault
 
 
-def _vault() -> Vault:
+def open_vault() -> Vault:
+    """Open the vault that the environment settings point at."""
     root = os.environ.get("AIDEN_VAULT_DIR")
     if not root:
         raise ValueError("AIDEN_VAULT_DIR is not set. Add it to .env.")
@@ -18,7 +21,7 @@ def _vault() -> Vault:
 
 
 def search_vault(query: str) -> dict[str, Any]:
-    """Search the user's notes by key word.
+    """Search the user's notes by key word and by meaning.
 
     Args:
         query: Two to four key words, for example "terraform state locking".
@@ -27,12 +30,20 @@ def search_vault(query: str) -> dict[str, Any]:
         The best matching notes, each with its path and a few matching lines.
     """
     try:
-        results = _vault().search(query)
+        vault = open_vault()
+        by_word = vault.search(query)
+        by_meaning = SemanticIndex(vault).search(query)
     except (OSError, ValueError) as error:
         return {"status": "error", "message": str(error)}
-    if not results:
-        return {"status": "no_match", "message": f"No notes match '{query}'."}
-    return {"status": "success", "results": results}
+
+    results = merge(by_word, by_meaning or [], limit=MAX_RESULTS)
+    if results:
+        response = {"status": "success", "results": results}
+    else:
+        response = {"status": "no_match", "message": f"No notes match '{query}'."}
+    if by_meaning is None:
+        response["warning"] = "Searched by key word only: the meaning index is not built."
+    return response
 
 
 def read_note(note: str, start: int = 0) -> dict[str, Any]:
@@ -46,6 +57,6 @@ def read_note(note: str, start: int = 0) -> dict[str, Any]:
         The note's text. next_start is null when there is nothing more to read.
     """
     try:
-        return {"status": "success", **_vault().read(note, start)}
+        return {"status": "success", **open_vault().read(note, start)}
     except (OSError, ValueError) as error:
         return {"status": "error", "message": str(error)}
