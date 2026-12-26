@@ -23,6 +23,8 @@ from google.genai import types  # noqa: E402
 from litellm.exceptions import APIConnectionError  # noqa: E402
 
 from ..agent import MODEL, OLLAMA_URL, root_agent  # noqa: E402
+from ..semantic import SemanticIndex  # noqa: E402
+from ..vault import Vault  # noqa: E402
 from .grading import grade, validate  # noqa: E402
 
 VAULTS = {"sample": HERE / "vault", "missing": HERE / "no-such-vault"}
@@ -82,6 +84,7 @@ async def main() -> int:
         if not cases:
             parser.error(f"no case named '{args.case}'")
 
+    SemanticIndex(Vault(VAULTS["sample"])).build()
     print(f"Model: {MODEL}, {args.runs} run(s) per case\n")
     try:
         passed = [await run_case(case, args.runs) for case in cases]
